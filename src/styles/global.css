@@ -84,9 +84,15 @@ p {
   padding-inline: clamp(1.25rem, 4vw, 4rem);
 }
 
+@media (min-width: 901px) {
+  .abcd-wrap {
+    padding-left: clamp(4.25rem, 6.2vw, 6rem);
+  }
+}
+
 .edge-index {
   position: fixed;
-  left: clamp(1rem, 2.5vw, 2.25rem);
+  left: clamp(0.9rem, 1.8vw, 1.65rem);
   bottom: clamp(1.25rem, 4vw, 3rem);
   writing-mode: vertical-rl;
   transform: rotate(180deg);
