@@ -51,10 +51,6 @@ import { architect, navLinks, withBase } from '@data/site';
         <span class="overlay-text">{item.label}</span>
       </a>
     ))}
-    <a href={withBase('/admin/')} class="overlay-link overlay-link--cms">
-      <span class="overlay-num">05</span>
-      <span class="overlay-text">CMS Admin</span>
-    </a>
   </nav>
 
   <div class="abcd-wrap overlay-foot">
@@ -281,11 +277,6 @@ import { architect, navLinks, withBase } from '@data/site';
     font-weight: 700;
     text-transform: uppercase;
     line-height: 1;
-  }
-
-  .overlay-link--cms .overlay-text {
-    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-    color: var(--muted);
   }
 
   .overlay-foot {

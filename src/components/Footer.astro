@@ -10,7 +10,6 @@ const year = new Date().getFullYear();
       {navLinks.map((item) => (
         <a href={withBase(item.href)}>{item.label}</a>
       ))}
-      <a href={withBase('/admin/')} class="cms-link">CMS Admin</a>
     </nav>
   </div>
 </footer>
@@ -43,9 +42,5 @@ const year = new Date().getFullYear();
 
   .footer-links a:hover {
     color: var(--mint);
-  }
-
-  .cms-link {
-    color: var(--muted);
   }
 </style>
