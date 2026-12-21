@@ -1,0 +1,225 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects } from '@data/portfolio';
+
+const projects = await getAllProjects();
+const years = Array.from(new Set(projects.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a));
+const tags = Array.from(new Set(projects.flatMap((p) => p.tags)));
+const filters = ['ALL', ...years, ...tags.map((t) => t.toUpperCase())];
+---
+
+<BaseLayout
+  title={`Projects — ${architect.fullName}`}
+  description={`Architectural projects by ${architect.fullName}`}
+  pageNum="02"
+  pageLabel="Projects"
+>
+  <section class="projects-shell">
+    <div class="abcd-wrap projects-layout">
+      <!-- Sticky Left Sidebar Filter List matching abcd-architecture.fr/projets/ -->
+      <aside class="filter-sidebar">
+        <ul class="filter-list" role="tablist" aria-label="Filter projects">
+          {filters.map((filter, idx) => (
+            <li>
+              <button
+                type="button"
+                class:list={['side-filter-btn', idx === 0 && 'is-active']}
+                data-abcd-filter={filter}
+              >
+                {filter}
+              </button>
+            </li>
+          ))}
+          <li>
+            <a href={withBase('/artworks')} class="side-filter-link">
+              ARTWORKS &rarr;
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- 3-Column Sharp Architectural Grid -->
+      <div class="projects-grid">
+        {projects.map((project) => (
+          <a
+            href={withBase(`/projects/${project.slug}`)}
+            class="project-tile reveal"
+            data-abcd-card
+            data-year={String(project.year)}
+            data-tags={project.tags.map((t) => t.toUpperCase()).join('|')}
+          >
+            <div class="tile-media">
+              <img src={project.coverImageUrl} alt={project.title} loading="lazy" />
+            </div>
+            <span class="tile-year">{project.year}</span>
+            <h2 class="tile-title">{project.title}</h2>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-abcd-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-abcd-card]'));
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.abcdFilter ?? 'ALL';
+      btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+      cards.forEach((card) => {
+        if (val === 'ALL') {
+          card.hidden = false;
+          return;
+        }
+        const matchYear = card.dataset.year === val;
+        const matchTag = (card.dataset.tags ?? '').split('|').filter(Boolean).includes(val);
+        card.hidden = !(matchYear || matchTag);
+      });
+    });
+  });
+</script>
+
+<style>
+  .projects-shell {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) 4rem;
+  }
+
+  .projects-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .filter-sidebar {
+    position: sticky;
+    top: 120px;
+  }
+
+  .filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .filter-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .side-filter-btn,
+  .side-filter-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding-block: 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    transition: color 0.2s ease, padding-left 0.2s ease;
+  }
+
+  .side-filter-btn:hover,
+  .side-filter-btn.is-active,
+  .side-filter-link:hover {
+    color: var(--mint);
+    padding-left: 0.35rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.2vw, 1.85rem);
+  }
+
+  .project-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .project-tile[hidden] {
+    display: none;
+  }
+
+  .tile-media {
+    width: 100%;
+    aspect-ratio: 1 / 0.85;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .project-tile:hover .tile-media img {
+    transform: scale(1.045);
+  }
+
+  .tile-year {
+    margin-top: 0.95rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .tile-title {
+    margin-top: 0.25rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .project-tile:hover .tile-title {
+    color: var(--mint);
+  }
+
+  @media (max-width: 980px) {
+    .projects-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-sidebar {
+      position: static;
+    }
+
+    .filter-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.75rem;
+    }
+
+    .filter-list li {
+      border-bottom: 0;
+    }
+
+    .side-filter-btn,
+    .side-filter-link {
+      padding-block: 0.35rem;
+    }
+
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,323 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, getOtherProjects, type Project } from '@data/portfolio';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const others = await getOtherProjects(project.slug, 3);
+---
+
+<BaseLayout
+  title={`${project.title} — ${architect.fullName}`}
+  description={`${project.title} (${project.year}) — ${project.description}`}
+  pageNum="02"
+  pageLabel="Project"
+>
+  <section class="detail-head">
+    <div class="abcd-wrap">
+      <a href={withBase('/projects')} class="back-projects">&larr; ALL PROJECTS</a>
+      <div class="head-grid">
+        <div>
+          <span class="detail-year">{project.year}</span>
+          <h1 class="detail-title">{project.title}</h1>
+          {project.description && <p class="detail-desc">{project.description}</p>}
+        </div>
+
+        <dl class="spec-list">
+          <div>
+            <dt>Architect</dt>
+            <dd>{architect.fullName}</dd>
+          </div>
+          <div>
+            <dt>Year</dt>
+            <dd>{project.year}</dd>
+          </div>
+          {project.description && (
+            <div>
+              <dt>Location / Summary</dt>
+              <dd>{project.description}</dd>
+            </div>
+          )}
+          {project.tags.length > 0 && (
+            <div>
+              <dt>Tags</dt>
+              <dd>{project.tags.join(', ')}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-hero">
+    <div class="abcd-wrap">
+      <div class="hero-frame l-bracket-wrap">
+        <img src={project.coverImageUrl} alt={project.title} />
+      </div>
+    </div>
+  </section>
+
+  {project.contentSections.length > 0 && (
+    <section class="detail-sections">
+      <div class="abcd-wrap sections-stack">
+        {project.contentSections.map((sec, idx) => {
+          const hasImg = Boolean(sec.imageUrl);
+          const hasTxt = Boolean(sec.heading || sec.text);
+          const isSplit = hasImg && hasTxt && sec.layout !== 'full-width';
+          return (
+            <article class:list={['sec-block reveal', isSplit && 'sec-block--split', sec.layout === 'text-right' && 'is-reverse']}>
+              {hasTxt && (
+                <div class="sec-copy">
+                  <span class="sec-idx">{String(idx + 1).padStart(2, '0')}</span>
+                  {sec.heading && <h2>{sec.heading}</h2>}
+                  {sec.text && <p>{sec.text}</p>}
+                </div>
+              )}
+              {hasImg && (
+                <div class="sec-media">
+                  <img src={sec.imageUrl} alt={sec.heading ?? project.title} loading="lazy" />
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <section class="related-section">
+    <div class="abcd-wrap">
+      <div class="related-head">
+        <h2>Other Projects</h2>
+        <a href={withBase('/projects')}>+ View All</a>
+      </div>
+      <div class="related-grid">
+        {others.map((item) => (
+          <a href={withBase(`/projects/${item.slug}`)} class="rel-card reveal">
+            <div class="rel-media">
+              <img src={item.coverImageUrl} alt={item.title} loading="lazy" />
+            </div>
+            <span class="rel-year">{item.year}</span>
+            <h3>{item.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .detail-head {
+    padding-block: 1.5rem 2.75rem;
+  }
+
+  .back-projects {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--mint);
+    margin-bottom: 1.75rem;
+  }
+
+  .head-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .detail-year {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+  }
+
+  .detail-title {
+    margin-top: 0.35rem;
+    font-size: clamp(2.4rem, 5.2vw, 4.25rem);
+    color: var(--black);
+  }
+
+  .detail-desc {
+    margin-top: 1rem;
+    font-size: 1.08rem;
+    color: var(--text-soft);
+    max-width: 38rem;
+  }
+
+  .spec-list {
+    margin: 0;
+    border-top: 2px solid var(--black);
+  }
+
+  .spec-list div {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .spec-list dt {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .spec-list dd {
+    margin: 0;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  .hero-frame img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-height: 76vh;
+    object-fit: cover;
+  }
+
+  .detail-sections {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 5vw, 5rem);
+  }
+
+  .sec-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .sec-block--split {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .sec-block--split.is-reverse .sec-copy {
+    order: 2;
+  }
+
+  .sec-idx {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--mint);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .sec-copy h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    color: var(--black);
+  }
+
+  .sec-copy p {
+    margin-top: 0.8rem;
+    color: var(--text-soft);
+    max-width: 36rem;
+  }
+
+  .sec-media img {
+    width: 100%;
+    height: auto;
+  }
+
+  .related-section {
+    border-top: 1px solid var(--line);
+    padding-top: 3.5rem;
+  }
+
+  .related-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2rem;
+  }
+
+  .related-head h2 {
+    font-size: 1.85rem;
+  }
+
+  .related-head a {
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mint);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+
+  .rel-card {
+    text-align: center;
+  }
+
+  .rel-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .rel-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .rel-card:hover .rel-media img {
+    transform: scale(1.04);
+  }
+
+  .rel-year {
+    display: block;
+    margin-top: 0.85rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .rel-card h3 {
+    margin-top: 0.2rem;
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 860px) {
+    .head-grid,
+    .sec-block--split,
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sec-block--split.is-reverse .sec-copy {
+      order: 0;
+    }
+  }
+</style>

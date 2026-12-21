@@ -1,0 +1,51 @@
+---
+import { architect, navLinks, withBase } from '@data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="abcd-footer">
+  <div class="abcd-wrap footer-inner">
+    <span class="footer-copy">&copy; {year} {architect.fullName} — Architecture</span>
+    <nav class="footer-links" aria-label="Footer navigation">
+      {navLinks.map((item) => (
+        <a href={withBase(item.href)}>{item.label}</a>
+      ))}
+      <a href={withBase('/admin/')} class="cms-link">CMS Admin</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .abcd-footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2rem;
+    margin-top: 4rem;
+    background: #fff;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-soft);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.35rem;
+  }
+
+  .footer-links a:hover {
+    color: var(--mint);
+  }
+
+  .cms-link {
+    color: var(--muted);
+  }
+</style>

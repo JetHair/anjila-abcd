@@ -1,0 +1,499 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, getAllArtworks } from '@data/portfolio';
+
+const projects = await getAllProjects();
+const artworks = await getAllArtworks();
+const slides = projects.slice(0, 3);
+---
+
+<BaseLayout title={architect.metaTitle} description={architect.metaDescription} pageNum="01" pageLabel="Home">
+  <!-- Asymmetric Brutalist-Editorial Hero -->
+  <section class="abcd-hero">
+    <div class="abcd-wrap hero-layout">
+      <!-- Left Editorial Column -->
+      <div class="hero-left">
+        <div class="hero-block" aria-hidden="true"></div>
+        <div class="hero-title-group">
+          <span class="mint-dash" aria-hidden="true"></span>
+          <h1 class="hero-statement">{architect.fullName}</h1>
+          <p class="hero-sub">{architect.heroSubtitle}</p>
+        </div>
+        <a href="#overview" class="mint-arrow" aria-label="Scroll to overview">
+          &darr;
+        </a>
+      </div>
+
+      <!-- Right Overlapping Slider Visual -->
+      <div class="hero-right">
+        <div class="slide-frame l-bracket-wrap">
+          {slides.map((project, i) => (
+            <a
+              href={withBase(`/projects/${project.slug}`)}
+              class:list={['abcd-slide', i === 0 && 'is-active']}
+              data-abcd-slide={i}
+              data-title={project.title}
+              data-href={withBase(`/projects/${project.slug}`)}
+              data-num={String(i + 1)}
+            >
+              <img src={project.coverImageUrl} alt={project.title} loading={i === 0 ? 'eager' : 'lazy'} />
+              <span class="slide-big-num" aria-hidden="true">{i + 1}</span>
+            </a>
+          ))}
+
+          <!-- Black Vertical Rotated Title Tag clinging to right edge -->
+          <a
+            href={withBase(`/projects/${slides[0]?.slug ?? ''}`)}
+            class="vertical-tag"
+            data-abcd-tag
+          >
+            {slides[0]?.title ?? 'Project'}
+          </a>
+
+          <!-- 01 02 03 Switcher -->
+          <div class="slide-pager" role="tablist" aria-label="Featured slides">
+            {slides.map((project, i) => (
+              <button
+                type="button"
+                class:list={['pager-btn', i === 0 && 'is-active']}
+                data-abcd-dot={i}
+                aria-label={`Slide ${i + 1}: ${project.title}`}
+              >
+                {String(i + 1).padStart(2, '0')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href={withBase('/projects')} class="plus-projects">
+            <span class="plus-circle" aria-hidden="true">+</span>
+            <span>PROJECTS</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Geometric Dark Blocks echoing abcd-architecture.fr -->
+    <div class="abcd-wrap hero-blocks-row" aria-hidden="true">
+      <div class="blk blk-1"></div>
+      <div class="blk blk-2"></div>
+      <div class="blk blk-3"></div>
+    </div>
+  </section>
+
+  <!-- Studio Overview -->
+  <section class="overview-section" id="overview">
+    <div class="abcd-wrap overview-grid">
+      <div class="overview-left reveal">
+        <span class="section-tag">Architecture &amp; Space</span>
+        <h2>{architect.homeFallbackSubtitle}</h2>
+        <div class="overview-stats">
+          <div>
+            <strong>{String(projects.length).padStart(2, '0')}</strong>
+            <span>Projects</span>
+          </div>
+          <div>
+            <strong>{String(artworks.length).padStart(2, '0')}</strong>
+            <span>Artworks</span>
+          </div>
+        </div>
+        <a href={withBase('/about')} class="plus-projects">
+          <span class="plus-circle" aria-hidden="true">+</span>
+          <span>ABOUT</span>
+        </a>
+      </div>
+
+      <div class="overview-right reveal">
+        {artworks.slice(0, 2).map((art) => (
+          <a href={withBase(`/artworks/${art.slug}`)} class="mini-work-card">
+            <div class="mini-work-media">
+              <img src={art.imageUrl} alt={art.title} loading="lazy" />
+            </div>
+            <span class="mini-work-year">{art.year}</span>
+            <h3>{art.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const slides = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-abcd-slide]'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-abcd-dot]'));
+  const tag = document.querySelector<HTMLAnchorElement>('[data-abcd-tag]');
+
+  let current = 0;
+  let timer: number | undefined;
+
+  function setSlide(idx: number) {
+    if (slides.length === 0) return;
+    current = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === current));
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+    const active = slides[current];
+    if (tag && active.dataset.title && active.dataset.href) {
+      tag.textContent = active.dataset.title;
+      tag.href = active.dataset.href;
+    }
+  }
+
+  function restart() {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => setSlide(current + 1), 5500);
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      setSlide(Number(dot.dataset.abcdDot ?? 0));
+      restart();
+    });
+  });
+
+  if (slides.length > 1) restart();
+</script>
+
+<style>
+  .abcd-hero {
+    padding-top: clamp(1rem, 4vw, 3.25rem);
+    padding-bottom: 2rem;
+  }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: 0.72fr 1.28fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: stretch;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-left: clamp(0rem, 4vw, 4.5rem);
+    padding-block: 1.5rem 0.5rem;
+  }
+
+  .hero-block {
+    width: 44px;
+    height: 70px;
+    background: var(--black);
+  }
+
+  .hero-title-group {
+    margin-block: 2.5rem;
+  }
+
+  .mint-dash {
+    display: block;
+    width: 52px;
+    height: 8px;
+    background: var(--mint);
+    margin-bottom: 1.35rem;
+  }
+
+  .hero-statement {
+    font-size: clamp(2.4rem, 4.2vw, 3.75rem);
+    color: var(--black);
+    letter-spacing: 0.04em;
+  }
+
+  .hero-sub {
+    margin-top: 0.85rem;
+    font-size: 1.05rem;
+    color: var(--text-soft);
+    max-width: 19rem;
+  }
+
+  .mint-arrow {
+    display: inline-block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--mint);
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .mint-arrow:hover {
+    transform: translateY(5px);
+  }
+
+  /* Slider Frame */
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .slide-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10.5;
+    background: var(--surface);
+  }
+
+  .abcd-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 0.6s ease;
+  }
+
+  .abcd-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .abcd-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .slide-big-num {
+    position: absolute;
+    top: 1.25rem;
+    right: 2.25rem;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .vertical-tag {
+    position: absolute;
+    top: 2.25rem;
+    right: -20px;
+    z-index: 5;
+    background: var(--black);
+    color: #fff;
+    padding: 1.15rem 0.65rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    max-height: 75%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+
+  .vertical-tag:hover {
+    background: var(--mint);
+  }
+
+  .slide-pager {
+    position: absolute;
+    right: 1.35rem;
+    bottom: 1rem;
+    z-index: 5;
+    display: flex;
+    gap: 1.15rem;
+  }
+
+  .pager-btn {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.65);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    transition: color 0.2s ease;
+  }
+
+  .pager-btn.is-active,
+  .pager-btn:hover {
+    color: #ffffff;
+  }
+
+  .hero-actions {
+    margin-top: 1.25rem;
+  }
+
+  .plus-projects {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--black);
+    transition: color 0.2s ease;
+  }
+
+  .plus-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--black);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: background-color 0.2s ease;
+  }
+
+  .plus-projects:hover {
+    color: var(--mint);
+  }
+
+  .plus-projects:hover .plus-circle {
+    background: var(--mint);
+  }
+
+  /* Decorative geometric blocks matching reference */
+  .hero-blocks-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .blk {
+    height: 56px;
+    background: var(--black);
+  }
+
+  .blk-1 {
+    width: 96px;
+  }
+
+  .blk-2 {
+    width: 118px;
+  }
+
+  .blk-3 {
+    width: 108px;
+  }
+
+  /* Overview */
+  .overview-section {
+    padding-block: clamp(4rem, 7vw, 6.5rem);
+    border-top: 1px solid var(--line);
+    margin-top: 3rem;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mint);
+    margin-bottom: 0.85rem;
+  }
+
+  .overview-left h2 {
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+    color: var(--black);
+  }
+
+  .overview-stats {
+    margin-block: 2rem;
+    display: flex;
+    gap: 3rem;
+    border-block: 1px solid var(--line);
+    padding-block: 1.25rem;
+  }
+
+  .overview-stats strong {
+    display: block;
+    font-size: 2.5rem;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .overview-stats span {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .overview-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem;
+  }
+
+  .mini-work-card {
+    text-align: center;
+  }
+
+  .mini-work-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .mini-work-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .mini-work-card:hover .mini-work-media img {
+    transform: scale(1.04);
+  }
+
+  .mini-work-year {
+    display: block;
+    margin-top: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .mini-work-card h3 {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .hero-layout,
+    .overview-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-left {
+      padding-left: 0;
+    }
+
+    .hero-block {
+      display: none;
+    }
+
+    .vertical-tag {
+      right: 0;
+      top: 1rem;
+    }
+
+    .hero-blocks-row {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .overview-right {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

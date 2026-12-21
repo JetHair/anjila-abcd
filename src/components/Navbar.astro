@@ -1,0 +1,301 @@
+---
+import { architect, navLinks, withBase } from '@data/site';
+---
+
+<header class="abcd-header">
+  <div class="abcd-wrap header-inner">
+    <!-- Signature 2x2 Architectural Corner-Bracket Monogram -->
+    <a href={withBase('/')} class="monogram" aria-label={architect.fullName}>
+      <span class="monogram-grid">
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="mono-letter">A</span>
+        <span class="mono-letter">K</span>
+        <span class="mono-letter mono-sub">A</span>
+        <span class="mono-letter mono-sub">R</span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+      </span>
+      <span class="monogram-sub">ARCHITECTURE</span>
+    </a>
+
+    <!-- Vertical 3-bar MENU Trigger -->
+    <button
+      type="button"
+      class="menu-trigger"
+      aria-label="Open menu"
+      aria-expanded="false"
+      data-abcd-open
+    >
+      <span class="bars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="menu-label">MENU</span>
+    </button>
+  </div>
+</header>
+
+<!-- Full-screen Architectural Overlay Menu -->
+<div class="abcd-overlay" data-abcd-overlay hidden>
+  <div class="abcd-wrap overlay-top">
+    <a href={withBase('/')} class="overlay-brand">{architect.fullName}</a>
+    <button type="button" class="close-btn" data-abcd-close aria-label="Close menu">
+      CLOSE <span>&times;</span>
+    </button>
+  </div>
+
+  <nav class="abcd-wrap overlay-nav" aria-label="Full screen navigation">
+    {navLinks.map((item, idx) => (
+      <a href={withBase(item.href)} class="overlay-link">
+        <span class="overlay-num">{String(idx + 1).padStart(2, '0')}</span>
+        <span class="overlay-text">{item.label}</span>
+      </a>
+    ))}
+    <a href={withBase('/admin/')} class="overlay-link overlay-link--cms">
+      <span class="overlay-num">05</span>
+      <span class="overlay-text">CMS Admin</span>
+    </a>
+  </nav>
+
+  <div class="abcd-wrap overlay-foot">
+    <span>{architect.heroSubtitle}</span>
+    <span>&copy; {new Date().getFullYear()} {architect.fullName}</span>
+  </div>
+</div>
+
+<script>
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-abcd-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-abcd-close]');
+  const overlay = document.querySelector<HTMLElement>('[data-abcd-overlay]');
+
+  function setMenu(open: boolean) {
+    if (!overlay || !openBtn) return;
+    overlay.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  openBtn?.addEventListener('click', () => setMenu(true));
+  closeBtn?.addEventListener('click', () => setMenu(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+</script>
+
+<style>
+  .abcd-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+  }
+
+  .header-inner {
+    height: 102px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .monogram {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .monogram-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 5px;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--black);
+  }
+
+  .mono-letter {
+    text-align: center;
+  }
+
+  .mono-sub {
+    opacity: 0.9;
+  }
+
+  .corner {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--black);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .corner-tl {
+    top: 0;
+    left: 0;
+    border-top-width: 2.5px;
+    border-left-width: 2.5px;
+  }
+
+  .corner-tr {
+    top: 0;
+    right: 0;
+    border-top-width: 2.5px;
+    border-right-width: 2.5px;
+  }
+
+  .corner-bl {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2.5px;
+    border-left-width: 2.5px;
+  }
+
+  .corner-br {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 2.5px;
+    border-right-width: 2.5px;
+  }
+
+  .monogram-sub {
+    font-size: 0.45rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--black);
+  }
+
+  .menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.35rem 0;
+  }
+
+  .bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+  }
+
+  .bars i {
+    display: block;
+    width: 2px;
+    height: 28px;
+    background: var(--black);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+
+  .menu-trigger:hover .bars i {
+    background: var(--mint);
+  }
+
+  .menu-trigger:hover .bars i:nth-child(2) {
+    transform: scaleY(0.6);
+  }
+
+  .menu-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--black);
+  }
+
+  /* Overlay */
+  .abcd-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--black);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 2rem;
+  }
+
+  .abcd-overlay[hidden] {
+    display: none;
+  }
+
+  .overlay-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .overlay-brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .close-btn {
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .close-btn span {
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .overlay-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .overlay-link {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding-block: 0.35rem;
+    transition: transform 0.25s ease, color 0.25s ease;
+  }
+
+  .overlay-link:hover {
+    color: var(--mint);
+    transform: translateX(10px);
+  }
+
+  .overlay-num {
+    font-size: 0.95rem;
+    color: var(--mint);
+    letter-spacing: 0.1em;
+  }
+
+  .overlay-text {
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .overlay-link--cms .overlay-text {
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    color: var(--muted);
+  }
+
+  .overlay-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, getAllArtworks } from '@data/portfolio';
+
+const projects = await getAllProjects();
+const artworks = await getAllArtworks();
+const cover = projects[0]?.coverImageUrl;
+---
+
+<BaseLayout title={`About — ${architect.fullName}`} pageNum="04" pageLabel="About">
+  <section class="about-shell">
+    <div class="abcd-wrap about-grid">
+      <div class="about-copy">
+        <span class="mint-dash"></span>
+        <h1>{architect.fullName}</h1>
+        <p class="lead">{architect.heroSubtitle}</p>
+        <p class="body">{architect.homeFallbackSubtitle}</p>
+
+        <div class="stats">
+          <div>
+            <strong>{String(projects.length).padStart(2, '0')}</strong>
+            <span>Projects</span>
+          </div>
+          <div>
+            <strong>{String(artworks.length).padStart(2, '0')}</strong>
+            <span>Artworks</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a href={withBase('/projects')} class="btn-blk">Explore Projects</a>
+          <a href={withBase('/artworks')} class="btn-line">View Artworks</a>
+        </div>
+      </div>
+
+      {cover && (
+        <div class="about-media l-bracket-wrap">
+          <img src={cover} alt={architect.fullName} />
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-shell {
+    padding-block: 2.5rem 4rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .mint-dash {
+    display: block;
+    width: 48px;
+    height: 7px;
+    background: var(--mint);
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 5vw, 4.25rem);
+  }
+
+  .lead {
+    margin-top: 1.2rem;
+    font-size: 1.25rem;
+    color: var(--ink);
+  }
+
+  .body {
+    margin-top: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  .stats {
+    margin-block: 2rem;
+    display: flex;
+    gap: 3rem;
+    padding-block: 1.35rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .stats strong {
+    display: block;
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .stats span {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-blk,
+  .btn-line {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .btn-blk {
+    background: var(--black);
+    color: #fff;
+  }
+
+  .btn-blk:hover {
+    background: var(--mint);
+  }
+
+  .btn-line {
+    border: 1.5px solid var(--black);
+  }
+
+  .btn-line:hover {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+
+  .about-media img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

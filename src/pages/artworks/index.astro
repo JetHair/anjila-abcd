@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllArtworks } from '@data/portfolio';
+
+const artworks = await getAllArtworks();
+---
+
+<BaseLayout title={`Artworks — ${architect.fullName}`} pageNum="03" pageLabel="Artworks">
+  <section class="art-shell">
+    <div class="abcd-wrap art-layout">
+      <aside class="art-sidebar">
+        <span class="side-eyebrow">Collection</span>
+        <h1>Artworks</h1>
+        <p>{architect.heroSubtitle}</p>
+        <a href={withBase('/projects')} class="side-back">&larr; Projects</a>
+      </aside>
+
+      <div class="art-grid">
+        {artworks.map((art) => (
+          <a href={withBase(`/artworks/${art.slug}`)} class="art-tile reveal">
+            <div class="tile-media l-bracket-wrap">
+              <img src={art.imageUrl} alt={art.title} />
+            </div>
+            <span class="tile-year">{art.year}</span>
+            <h2>{art.title}</h2>
+            {art.description && <p class="tile-desc">{art.description}</p>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .art-shell {
+    padding-block: 2rem 4rem;
+  }
+
+  .art-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .side-eyebrow {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mint);
+    margin-bottom: 0.5rem;
+  }
+
+  .art-sidebar h1 {
+    font-size: 2.5rem;
+  }
+
+  .art-sidebar p {
+    margin-top: 0.85rem;
+    color: var(--text-soft);
+  }
+
+  .side-back {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--black);
+  }
+
+  .side-back:hover {
+    color: var(--mint);
+  }
+
+  .art-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2.25rem;
+  }
+
+  .tile-media img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .tile-year {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .art-tile h2 {
+    margin-top: 0.2rem;
+    font-size: 1.35rem;
+  }
+
+  .tile-desc {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+  }
+
+  @media (max-width: 860px) {
+    .art-layout,
+    .art-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

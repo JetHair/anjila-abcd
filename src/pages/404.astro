@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { withBase } from '@data/site';
+---
+
+<BaseLayout title="404 — Not Found" pageNum="00" pageLabel="Error">
+  <section class="abcd-wrap nf">
+    <span class="nf-code">404</span>
+    <h1>Page Not Found</h1>
+    <a href={withBase('/')} class="nf-back">&larr; Return Home</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .nf-code {
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--bracket);
+    line-height: 1;
+  }
+
+  .nf-back {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mint);
+  }
+</style>
